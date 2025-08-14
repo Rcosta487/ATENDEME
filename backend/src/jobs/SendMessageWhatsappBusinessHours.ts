@@ -6,7 +6,7 @@ export default {
   key: "SendMessageWhatsappBusinessHours",
   options: {
     delay: 60000,
-    attempts: 10,
+    attempts: 1,
     backoff: {
       type: "fixed",
       delay: 60000 * 5 // 5 min
@@ -32,8 +32,10 @@ export default {
 
       return result;
     } catch (error) {
-      logger.error(`Error enviar message business hours: ${error}`);
-      throw new Error(error);
+      logger.error({ message: "Error send message business hours", error });
+      // Corrigindo o tratamento de erro para evitar [object Object]
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      throw new Error(errorMessage);
     }
   }
 };

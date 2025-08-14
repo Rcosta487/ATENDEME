@@ -103,6 +103,19 @@
             </q-tooltip>
           </q-btn>
 
+          <q-btn
+            color="negative"
+            rounded
+            icon="mdi-close-circle-outline"
+            label="Encerrar sem despedida"
+            :disable="cticket.status == 'closed'"
+            @click="encerrarSemDespedida"
+          >
+            <q-tooltip content-class="bg-grey-9 text-bold">
+              Encerrar sem despedida e marcar como lido
+            </q-tooltip>
+          </q-btn>
+
           <q-btn-dropdown
             split
             color="positive"
@@ -243,6 +256,7 @@ import { mapGetters } from 'vuex'
 import { ListarUsuarios } from 'src/service/user'
 import { ListarFilas } from 'src/service/filas'
 import { AtualizarTicket } from 'src/service/tickets'
+import request from 'src/service/request'
 export default {
   name: 'InfoCabecalhoMensagens',
   data () {
@@ -382,6 +396,28 @@ export default {
       })
       this.modalTransferirTicket = false
       this.$store.commit('TICKET_FOCADO', {})
+    },
+    async encerrarSemDespedida () {
+      const url = `/tickets/${this.cticket.id}/close-without-farewell`
+
+      try {
+        await request({
+          url,
+          method: 'post'
+        })
+        this.$q.notify({
+          type: 'positive',
+          message: 'Ticket encerrado sem despedida e marcado como lido!'
+        })
+        // Não emitir updateTicket:resolver pois ele chama o método que envia despedida
+        // this.$emit('updateTicket:resolver')
+      } catch (error) {
+        console.error('Erro na chamada axios:', error)
+        this.$q.notify({
+          type: 'negative',
+          message: 'Erro ao encerrar ticket sem despedida.'
+        })
+      }
     }
   }
 }

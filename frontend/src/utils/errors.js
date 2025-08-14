@@ -30,6 +30,11 @@ const errors = [
     detail: 'O contato possui atendimentos registrados e não pode ser excluso para garantir a integridade da informação.'
   },
   {
+    error: 'ERR_CREATING_MESSAGE_SYSTEM',
+    description: 'Erro interno ao criar mensagem.',
+    detail: 'Ocorreu um erro interno no sistema. Tente novamente em alguns instantes. Se o problema persistir, entre em contato com o suporte.'
+  },
+  {
     error: 'ERR_CREATING_MESSAGE',
     description: 'Mensagem não foi criada.',
     detail: 'Verifique se a conexão com o Whatsapp está ativa ou se a mensagem não feriu os termos do whatsapp.'

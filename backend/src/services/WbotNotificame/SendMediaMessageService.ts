@@ -53,10 +53,12 @@ export const SendMediaMessageService = async (
 
   logger.info("media " + JSON.stringify(media));
 
-  const backendUrl = process.env.BACKEND_URL;
+  // Adicionando log para inspecionar o valor de BACKEND_URL
+  logger.info("[DEBUG] process.env.BACKEND_URL:", process.env.BACKEND_URL);
 
+  // Forçando a URL fixa
   const filename = encodeURIComponent(media.filename);
-  mediaUrl = `${backendUrl}/public/${filename}`;
+  mediaUrl = `https://gestao.crcrj.org.br/atendeme/api/public/${media.filename}`;
 
   if (media.mimetype.includes("image")) {
     if (ticket?.channel.split('hub_')[1] === "telegram") {
@@ -86,7 +88,7 @@ export const SendMediaMessageService = async (
       try {
         await convertMp3ToMp4(inputPath, outputMP4Path);
         media.filename = outputMP4Path.split('/').pop() ?? 'default.mp4';
-        mediaUrl = `${backendUrl}/public/${media.filename}`;
+        mediaUrl = `https://gestao.crcrj.org.br/atendeme/api/public/${media.filename}`;
         media.originalname = media.filename
         media.mimetype = 'audio'
       } catch(e){

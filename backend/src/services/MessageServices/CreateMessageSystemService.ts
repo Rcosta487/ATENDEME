@@ -201,12 +201,17 @@ const CreateMessageSystemService = async ({
             ///
           }
 
+          if (!message) {
+            logger.error("Falha ao enviar mensagem: SendMessageSystemProxy retornou null ou undefined", { messageData, ticket, userId, media });
+            return; // Interrompe o fluxo para não criar mensagem inválida
+          }
+
           const msgCreated = await Message.create({
             ...messageData,
             ...message,
             id: messageData.id,
             userId,
-            messageId: message.id?.id || message.messageId || null,
+            messageId: (message && (message.id?.id || message.messageId)) || null,
             body: media.originalname,
             mediaUrl: media.filename,
             mediaType:
@@ -260,12 +265,17 @@ const CreateMessageSystemService = async ({
         ///
       }
 
+      if (!message) {
+        logger.error("Falha ao enviar mensagem: SendMessageSystemProxy retornou null ou undefined", { messageData, ticket, userId });
+        return; // Interrompe o fluxo para não criar mensagem inválida
+      }
+
       const msgCreated = await Message.create({
         ...messageData,
         ...message,
         id: messageData.id,
         userId,
-        messageId: message.id?.id || message.messageId || null,
+        messageId: (message && (message.id?.id || message.messageId)) || null,
         mediaType: "chat"
       });
 
@@ -303,8 +313,34 @@ const CreateMessageSystemService = async ({
       });
     }
   } catch (error) {
-    logger.error("CreateMessageSystemService", error);
-    throw error;
+    logger.error({ 
+      message: "Error create message system", 
+      error: error.message,
+      stack: error.stack,
+      ticketId: ticket?.id,
+      tenantId,
+      userId
+    });
+    
+    // Verificar se é um erro conhecido
+    if (error.message.includes("ERR_CREATING_MESSAGE_SYSTEM")) {
+      throw new Error("ERR_CREATING_MESSAGE_SYSTEM");
+    }
+    
+    // Verificar se é erro de conexão WhatsApp
+    if (error.message.includes("ERR_WAPP_NOT_INITIALIZED") || 
+        error.message.includes("ERR_SENDING_WAPP_MSG")) {
+      throw new Error("ERR_SENDING_WAPP_MSG");
+    }
+    
+    // Verificar se é erro de contato
+    if (error.message.includes("ERR_NO_CONTACT_FOUND")) {
+      throw new Error("ERR_NO_CONTACT_FOUND");
+    }
+    
+    // Erro genérico
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    throw new Error(`ERR_CREATING_MESSAGE: ${errorMessage}`);
   }
 };
 

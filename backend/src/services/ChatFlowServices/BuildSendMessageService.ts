@@ -101,6 +101,11 @@ const BuildSendMessageService = async ({
         userId
       });
 
+      if (!messageSent) {
+        logger.error("Falha ao enviar mensagem: SendMessageSystemProxy retornou null ou undefined", { message, ticket, userId, media });
+        return;
+      }
+
       const msgCreated = await Message.create({
         ...message,
         ...messageSent,
@@ -155,6 +160,11 @@ const BuildSendMessageService = async ({
         media: null,
         userId: null
       });
+
+      if (!messageSent) {
+        logger.error("Falha ao enviar mensagem: SendMessageSystemProxy retornou null ou undefined", { messageData, ticket, userId });
+        return;
+      }
 
       const msgCreated = await Message.create({
         ...messageData,

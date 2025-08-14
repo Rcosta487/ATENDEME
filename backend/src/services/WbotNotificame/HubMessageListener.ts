@@ -85,7 +85,7 @@ const HubMessageListener = async (
   whatsapp: Whatsapp,
   medias: Express.Multer.File[]
 ) => {
-  logger.info("HubMessageListener " + JSON.stringify(message));
+  // logger.info("HubMessageListener " + JSON.stringify(message));
 
 
   if(message.direction === 'IN'){
@@ -101,7 +101,7 @@ const HubMessageListener = async (
 
   const isMessageFromMe = message.type === "MESSAGE_STATUS";
 
-  logger.info("HubMessageListener MESSAGE_STATUS " + isMessageFromMe)
+  // logger.info("HubMessageListener MESSAGE_STATUS " + isMessageFromMe)
 
   if (isMessageFromMe) {
     const isMessageSent = verifySentMessageStatus(
@@ -109,10 +109,10 @@ const HubMessageListener = async (
     );
 
     if (isMessageSent) {
-      logger.info("HubMessageListener: message sent ");
+      // logger.info("HubMessageListener: message sent ");
       UpdateMessageAck(message.messageId);
     } else {
-      logger.info("HubMessageListener: message not sent " + message.messageStatus.code + " - " + message.messageStatus.description);
+      // logger.info("HubMessageListener: message not sent " + message.messageStatus.code + " - " + message.messageStatus.description);
     }
 
     return;

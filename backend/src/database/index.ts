@@ -27,6 +27,8 @@ import LogTicket from "../models/LogTicket";
 import ChatFlow from "../models/ChatFlow";
 import * as QueueJobs from "../libs/Queue";
 import { logger } from "../utils/logger";
+import DatabaseHealthService from "../services/DatabaseServices/DatabaseHealthService";
+import { appLogCleaner } from "../utils/logCleaner";
 
 interface CustomSequelize extends Sequelize {
   afterConnect?: any;
@@ -37,7 +39,11 @@ interface CustomSequelize extends Sequelize {
 const dbConfig = require("../config/database");
 // import dbConfig from "../config/database";
 
+logger.info("🔧 Inicializando Sequelize...");
+
 const sequelize: CustomSequelize = new Sequelize(dbConfig);
+
+logger.info("📦 Carregando modelos...");
 
 const models = [
   User,
@@ -68,7 +74,11 @@ const models = [
   ChatFlow
 ];
 
+logger.info(`✅ ${models.length} modelos carregados`);
+
 sequelize.addModels(models);
+
+logger.info("✅ Modelos adicionados ao Sequelize");
 
 // const startLoopDb = () => {
 //   // eslint-disable-next-line no-underscore-dangle
@@ -78,17 +88,83 @@ sequelize.addModels(models);
 //   }, 60000);
 // };
 
-sequelize.afterConnect(() => {
-  logger.info("DATABASE CONNECT");
-  QueueJobs.default.add("VerifyTicketsChatBotInactives", {});
-  QueueJobs.default.add("SendMessageSchenduled", {});
+sequelize.afterConnect(async () => {
+  logger.info("✅ DATABASE CONNECT - Conexão estabelecida com sucesso!");
+  
+  try {
+    logger.info("🏥 Iniciando monitoramento de saúde do banco...");
+    const healthService = DatabaseHealthService.getInstance();
+    await healthService.startMonitoring(30000); // Verificar a cada 30 segundos
+    logger.info("✅ Monitoramento de saúde iniciado!");
+  } catch (error) {
+    logger.error("❌ Erro ao iniciar monitoramento de saúde:", error);
+  }
+  
+  try {
+    logger.info("🧹 Iniciando limpeza automática de logs...");
+    await appLogCleaner.startScheduledCleanup(24); // Limpar logs a cada 24 horas
+    logger.info("✅ Limpeza automática de logs iniciada!");
+  } catch (error) {
+    logger.error("❌ Erro ao iniciar limpeza de logs:", error);
+  }
+  
+  try {
+    logger.info("📋 Adicionando jobs em background...");
+    QueueJobs.default.add("VerifyTicketsChatBotInactives", {});
+    QueueJobs.default.add("SendMessageSchenduled", {});
+    logger.info("✅ Jobs em background adicionados!");
+  } catch (error) {
+    logger.error("❌ Erro ao adicionar jobs:", error);
+  }
 });
 
 sequelize.afterDisconnect(() => {
-  logger.info("DATABASE DISCONNECT");
+  logger.warn("⚠️ DATABASE DISCONNECT - Conexão perdida!");
 
   // eslint-disable-next-line no-underscore-dangle
   // clearInterval(global._loopDb);
 });
+
+// Adicionar tratamento de erros para o pool de conexões com verificação de segurança
+try {
+  logger.info("🔧 Configurando event listeners do pool de conexões...");
+  const connectionManager = (sequelize as any).connectionManager;
+  if (connectionManager && connectionManager.pool && typeof connectionManager.pool.on === 'function') {
+    const pool = connectionManager.pool;
+    
+    pool.on('acquire', (connection: any) => {
+      logger.debug({
+        message: "Database connection acquired",
+        connectionId: connection?.processID || 'unknown'
+      });
+    });
+
+    pool.on('release', (connection: any) => {
+      logger.debug({
+        message: "Database connection released",
+        connectionId: connection?.processID || 'unknown'
+      });
+    });
+
+    pool.on('error', (error: Error) => {
+      logger.error({
+        message: "Database pool error",
+        error: error.message,
+        stack: error.stack
+      });
+    });
+
+    logger.info("✅ Database pool event listeners configured successfully");
+  } else {
+    logger.warn("⚠️ Database pool not available or does not support event listeners");
+  }
+} catch (error) {
+  logger.error({
+    message: "❌ Error configuring database pool event listeners",
+    error: error instanceof Error ? error.message : String(error)
+  });
+}
+
+logger.info("✅ Sequelize inicializado com sucesso!");
 
 export default sequelize;

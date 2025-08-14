@@ -3,6 +3,7 @@ import { getWbot } from "../../libs/wbot";
 import Contact from "../../models/Contact";
 import AppError from "../../errors/AppError";
 import { logger } from "../../utils/logger";
+import { retryDatabaseOperation } from "../../utils/retry";
 
 const SyncContactsWhatsappInstanceService = async (
   whatsappId: number,
@@ -15,9 +16,13 @@ const SyncContactsWhatsappInstanceService = async (
   try {
     contacts = await wbot.getContacts();
   } catch (err) {
-    logger.error(
-      `Could not get whatsapp contacts from phone. Check connection page. | Error: ${err}`
-    );
+    logger.error({
+      message: "Could not get whatsapp contacts from phone",
+      error: err.message,
+      whatsappId,
+      tenantId
+    });
+    throw new AppError("ERR_CONTACTS_NOT_EXISTS_WHATSAPP", 404);
   }
 
   if (!contacts) {
@@ -27,43 +32,70 @@ const SyncContactsWhatsappInstanceService = async (
   try {
     // eslint-disable-next-line @typescript-eslint/ban-types
     const dataArray: object[] = [];
+    
     await Promise.all(
       contacts.map(async ({ name, pushname, number, isGroup, id }) => {
         if ((name || pushname) && !isGroup && id.server !== "lid") {
-          // const profilePicUrl = await wbot.getProfilePicUrl(`${number}@c.us`);
-          const contactObj = { name: name || pushname, number, tenantId };
+          const contactObj = { 
+            name: name || pushname, 
+            number, 
+            tenantId 
+          };
           dataArray.push(contactObj);
         }
       })
     );
-    if (dataArray.length) {
-      const d = new Date().toJSON();
-      const query = `INSERT INTO "Contacts" (number, name, "tenantId", "createdAt", "updatedAt") VALUES
-        ${dataArray
-          .map((e: any) => {
-		    const cleanedName = e.name.replace(/[^a-zA-Z0-9 ]+/g, '');
-            return `('${e.number}',
-			'${cleanedName}',
-            '${e.tenantId}',
-            '${d}'::timestamp,
-            '${d}'::timestamp)`;
-          })
-          .join(",")}
-        ON CONFLICT (number, "tenantId") DO NOTHING`;
 
-      await Contact.sequelize?.query(query, {
-        type: QueryTypes.INSERT
+    if (dataArray.length) {
+      logger.info({
+        message: "Syncing contacts from WhatsApp",
+        contactCount: dataArray.length,
+        whatsappId,
+        tenantId
       });
-      // await Contact.bulkCreate(dataArray, {
-      //   fields: ["number", "name", "tenantId"],
-      //   updateOnDuplicate: ["number", "name"],
-      //   logging: console.log
-      // });
-      // console.log("sql contact");
+
+      await retryDatabaseOperation(async () => {
+        const d = new Date().toJSON();
+        const query = `INSERT INTO "Contacts" (number, name, "tenantId", "createdAt", "updatedAt") VALUES
+          ${dataArray
+            .map((e: any) => {
+              const cleanedName = e.name.replace(/[^a-zA-Z0-9 ]+/g, '');
+              return `('${e.number}',
+              '${cleanedName}',
+              '${e.tenantId}',
+              '${d}'::timestamp,
+              '${d}'::timestamp)`;
+            })
+            .join(",")}
+          ON CONFLICT (number, "tenantId") DO NOTHING`;
+
+        await Contact.sequelize?.query(query, {
+          type: QueryTypes.INSERT
+        });
+      });
+
+      logger.info({
+        message: "Contacts synced successfully",
+        contactCount: dataArray.length,
+        whatsappId,
+        tenantId
+      });
+    } else {
+      logger.info({
+        message: "No contacts to sync",
+        whatsappId,
+        tenantId
+      });
     }
   } catch (error) {
-    console.error(error);
-    throw new Error(error);
+    logger.error({
+      message: "Error syncing contacts",
+      error: error.message,
+      whatsappId,
+      tenantId,
+      stack: error.stack
+    });
+    throw new AppError("ERR_SYNCING_CONTACTS", 500);
   }
 };
 

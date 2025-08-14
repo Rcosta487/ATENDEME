@@ -10,11 +10,14 @@
   },
   "scripts": {
     "release": "semantic-release --no-ci",
-    "husk": "husky install"
+    "husk": "husky install",
+    "copy-templates-files": "cp -r src/templates dist/templates"
   },
   "author": "Durans (lumardyelson@gmail.com)",
   "license": "AGPL-3.0-or-later",
-  "dependencies": {},
+  "dependencies": {
+    "whatsapp-web.js": "^1.31.0"
+  },
   "devDependencies": {
     "@commitlint/cli": "^16.0.1",
     "@commitlint/config-conventional": "^16.0.0",

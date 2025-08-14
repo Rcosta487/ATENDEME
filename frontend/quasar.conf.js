@@ -21,7 +21,8 @@ module.exports = function (ctx) {
     // https://quasar.dev/quasar-cli/boot-files
     boot: [
       'vuelidate',
-      'ccComponents'
+      'ccComponents',
+      'socket'
     ],
 
     // https://quasar.dev/quasar-cli/quasar-conf-js#Property%3A-css
@@ -45,8 +46,9 @@ module.exports = function (ctx) {
 
     // Full list of options: https://quasar.dev/quasar-cli/quasar-conf-js#Property%3A-build
     build: {
+      publicPath: '/atendeme/',
       env: {
-        VUE_URL_API: process.env.VUE_URL_API
+        VUE_APP_URL_API: process.env.VUE_APP_URL_API
       },
       vueRouterMode: 'hash', // available values: 'hash', 'history'
 
@@ -125,7 +127,10 @@ module.exports = function (ctx) {
     // https://quasar.dev/quasar-cli/developing-pwa/configuring-pwa
     pwa: {
       workboxPluginMode: 'GenerateSW', // 'GenerateSW' or 'InjectManifest'
-      workboxOptions: { maximumFileSizeToCacheInBytes: 5000000 }, // only for GenerateSW
+      workboxOptions: { 
+        maximumFileSizeToCacheInBytes: 5000000,
+        navigateFallbackDenylist: [/\.pdf$/, /\.doc$/, /\.docx$/, /\.xls$/, /\.xlsx$/]
+      }, // only for GenerateSW
       manifest: {
         name: 'IZING',
         short_name: 'IZING',

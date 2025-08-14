@@ -77,10 +77,6 @@ const UpdateTicketService = async ({
   const oldStatus = ticket.status;
   const oldUserId = ticket.user?.id;
 
-  if (oldStatus === "closed") {
-    await CheckContactOpenTickets(ticket.contact.id);
-  }
-
   // verificar se o front envia close e substituir por closed
   const statusData = status === "close" ? "closed" : status;
 

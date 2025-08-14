@@ -122,6 +122,60 @@
                 :mensagem="mensagem.quotedMsg"
               />
             </div>
+            
+            <!-- Ticks de status da mensagem (apenas para mensagens enviadas pelo usuário) -->
+            <div v-if="mensagem.fromMe" class="message-status-ticks q-mt-xs q-ml-sm">
+              <q-icon
+                v-if="mensagem.ack === 0"
+                name="mdi-check"
+                size="16px"
+                color="grey-6"
+                class="q-mr-xs"
+              />
+              <q-icon
+                v-else-if="mensagem.ack === 1"
+                name="mdi-check-all"
+                size="16px"
+                color="grey-6"
+                class="q-mr-xs"
+              />
+              <q-icon
+                v-else-if="mensagem.ack === 2"
+                name="mdi-check-all"
+                size="16px"
+                color="blue-6"
+                class="q-mr-xs"
+              />
+              <q-icon
+                v-else-if="mensagem.ack === 3"
+                name="mdi-check-all"
+                size="16px"
+                color="blue-6"
+                class="q-mr-xs"
+              />
+              
+              <!-- Tooltip explicativo -->
+              <q-tooltip content-class="bg-secondary text-grey-8">
+                <div class="row col">
+                  <strong>Status da mensagem:</strong>
+                </div>
+                <div class="row col" v-if="mensagem.ack === 0">
+                  ✓ Enviada
+                </div>
+                <div class="row col" v-else-if="mensagem.ack === 1">
+                  ✓✓ Entregue
+                </div>
+                <div class="row col" v-else-if="mensagem.ack === 2">
+                  ✓✓ Lida
+                </div>
+                <div class="row col" v-else-if="mensagem.ack === 3">
+                  ✓✓ Lida por todos
+                </div>
+                <div class="row col" v-else>
+                  Status desconhecido
+                </div>
+              </q-tooltip>
+            </div>
             <q-btn
               v-if=" !mensagem.isDeleted && isShowOptions "
               class="absolute-top-right mostar-btn-opcoes-chat"
@@ -602,5 +656,21 @@ export default {
   border-radius: 4px;
   background-color: #f0f0f0;
   display: inline-block;
+}
+
+/* Estilos para os ticks de status das mensagens */
+.message-status-ticks {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.message-status-ticks .q-icon {
+  transition: all 0.3s ease;
+}
+
+.message-status-ticks .q-icon:hover {
+  transform: scale(1.1);
 }
 </style>

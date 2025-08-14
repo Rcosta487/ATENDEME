@@ -121,31 +121,31 @@
           <q-badge style="font-size: .8em; border-radius: 10px;" class="q-py-xs" dense text-color="white" color="green" :label="ticket.unreadMessages" />
         </span> -->
         <q-item-section avatar class="absolute-right q-pr-xs">
-        <q-btn flat
-          @click="espiarAtendimento(ticket)"
-          push
-          color="primary"
-          dense
-          round
-          v-if="ticket.status === 'pending' || (buscaTicket && ticket.status === 'pending')"
-          class="q-mr-md">
-          <q-badge v-if="ticket.unreadMessages"
-            style="border-radius: 10px;"
-            class="text-center text-bold"
-            floating
+          <q-btn flat
+            @click="espiarAtendimento(ticket)"
+            push
+            color="primary"
             dense
-            text-color="black"
-            color="blue-2"
-            :label="ticket.unreadMessages" />
-          <q-avatar>
-            <q-icon size="20px"
-              name="mdi-eye-outline" />
-          </q-avatar>
-          <q-tooltip>
-            Espiar
-          </q-tooltip>
-        </q-btn>
-
+            round
+            v-if="ticket.status === 'pending' || (buscaTicket && ticket.status === 'pending')"
+            class="q-mr-md">
+            <q-badge v-if="ticket.unreadMessages"
+              style="border-radius: 10px;"
+              class="text-center text-bold"
+              floating
+              dense
+              text-color="black"
+              color="blue-2"
+              :label="ticket.unreadMessages" />
+            <q-avatar>
+              <q-icon size="20px"
+                name="mdi-eye-outline" />
+            </q-avatar>
+            <q-tooltip>
+              Espiar
+            </q-tooltip>
+          </q-btn>
+        </q-item-section>
       </q-item-section>
     </q-item>
     <q-separator color="grey-2"
@@ -298,4 +298,5 @@ img:after
 
 .ticketBorderGrey
   border-left: 5px solid $grey-4
+
 </style>

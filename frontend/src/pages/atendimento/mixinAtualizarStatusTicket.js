@@ -1,4 +1,4 @@
-import { AtualizarStatusTicket } from 'src/service/tickets'
+import { AtualizarStatusTicket, ResolverTicket } from 'src/service/tickets'
 const userId = +localStorage.getItem('userId')
 
 export default {
@@ -85,27 +85,71 @@ export default {
         persistent: true
       }).onOk(() => {
         this.loading = true
-        AtualizarStatusTicket(ticketId, status, userId)
-          .then(res => {
-            this.loading = false
-            this.$q.notify({
-              message: `${toast[status]} || ${contatoName} (Ticket ${ticketId})`,
-              type: 'positive',
-              progress: true,
-              actions: [{
-                icon: 'close',
-                round: true,
-                color: 'white'
-              }]
+        
+        // Se for resolver (closed), usar o novo serviço
+        if (status === 'closed') {
+          ResolverTicket(ticketId)
+            .then(res => {
+              this.loading = false
+              this.$q.notify({
+                message: `${toast[status]} || ${contatoName} (Ticket ${ticketId})`,
+                type: 'positive',
+                progress: true,
+                actions: [{
+                  icon: 'close',
+                  round: true,
+                  color: 'white'
+                }]
+              })
+              this.$store.commit('TICKET_FOCADO', {})
+              this.$router.push({ name: 'chat-empty' })
             })
-            this.$store.commit('TICKET_FOCADO', {})
-            if (status !== 'open') this.$router.push({ name: 'chat-empty' })
-          })
-          .catch(error => {
-            this.loading = false
-            console.error(error)
-            this.$notificarErro('Não foi possível atuaizar o status', error)
-          })
+            .catch(error => {
+              this.loading = false
+              console.error(error)
+              let errorMsg = 'Não foi possível resolver o ticket.'
+              if (error && error.response?.data?.error) {
+                errorMsg = error.response.data.error
+              }
+              this.$notificarErro(errorMsg, error)
+            })
+        } else {
+          // Para outros status, usar o serviço antigo
+          AtualizarStatusTicket(ticketId, status, userId)
+            .then(res => {
+              this.loading = false
+              this.$q.notify({
+                message: `${toast[status]} || ${contatoName} (Ticket ${ticketId})`,
+                type: 'positive',
+                progress: true,
+                actions: [{
+                  icon: 'close',
+                  round: true,
+                  color: 'white'
+                }]
+              })
+              this.$store.commit('TICKET_FOCADO', {})
+              if (status !== 'open') this.$router.push({ name: 'chat-empty' })
+            })
+            .catch(error => {
+              this.loading = false
+              console.error(error)
+              let errorMsg = 'Não foi possível atualizar o status do ticket.'
+              if (error && error.error) {
+                try {
+                  // Tenta fazer parse do JSON retornado no campo error
+                  const parsed = JSON.parse(error.error)
+                  if (parsed && parsed.status) {
+                    errorMsg = `Conflito: O ticket está em status "${parsed.status}". Atualize a tela para ver o estado mais recente.`
+                  }
+                } catch (e) {
+                  // Se não for JSON, mostra a string mesmo
+                  errorMsg = error.error
+                }
+              }
+              this.$notificarErro(errorMsg, error)
+            })
+        }
       })
     }
   }

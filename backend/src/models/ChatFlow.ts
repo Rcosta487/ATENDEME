@@ -36,10 +36,9 @@ class ChatFlow extends Model<ChatFlow> {
         if (node.type === "node") {
           for (const item of node.interactions) {
             if (item.type === "MediaField" && item.data.mediaUrl) {
-              const { BACKEND_URL, PROXY_PORT } = process.env;
               const file = item.data.mediaUrl;
               item.data.fileName = file;
-              item.data.mediaUrl = `${BACKEND_URL}:${PROXY_PORT}/public/${file}`;
+              item.data.mediaUrl = `https://gestao.crcrj.org.br/atendeme/api/public/${file}`;
             }
           }
         }

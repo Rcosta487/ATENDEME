@@ -48,7 +48,7 @@ export const index = async (req: Request, res: Response): Promise<Response> => {
   try {
     SetTicketMessagesAsRead(ticket);
   } catch (error) {
-    console.log("SetTicketMessagesAsRead", error);
+    // console.log("SetTicketMessagesAsRead", error);
   }
 
   return res.json({ count, messages, messagesOffLine, ticket, hasMore });
@@ -59,27 +59,44 @@ export const store = async (req: Request, res: Response): Promise<Response> => {
   const { tenantId, id: userId } = req.user;
   const messageData: MessageData = req.body;
   const medias = req.files as Express.Multer.File[];
-  const ticket = await ShowTicketService({ id: ticketId, tenantId });
-
+  
   try {
-    SetTicketMessagesAsRead(ticket);
+    const ticket = await ShowTicketService({ id: ticketId, tenantId });
+
+    try {
+      SetTicketMessagesAsRead(ticket);
+    } catch (error) {
+      // console.log("SetTicketMessagesAsRead", error);
+    }
+
+    await CreateMessageSystemService({
+      msg: messageData,
+      tenantId,
+      medias,
+      ticket,
+      userId,
+      scheduleDate: messageData.scheduleDate,
+      sendType: messageData.sendType || "chat",
+      status: "pending",
+      idFront: messageData.idFront
+    });
+
+    return res.send();
   } catch (error) {
-    console.log("SetTicketMessagesAsRead", error);
+    logger.error(`Error in MessageController.store: ${error.message}`, {
+      ticketId,
+      tenantId,
+      userId,
+      error: error.stack
+    });
+    
+    // Retornar erro estruturado para o frontend
+    return res.status(500).json({
+      error: "ERR_CREATING_MESSAGE",
+      message: "Erro interno ao criar mensagem",
+      details: error.message
+    });
   }
-
-  await CreateMessageSystemService({
-    msg: messageData,
-    tenantId,
-    medias,
-    ticket,
-    userId,
-    scheduleDate: messageData.scheduleDate,
-    sendType: messageData.sendType || "chat",
-    status: "pending",
-    idFront: messageData.idFront
-  });
-
-  return res.send();
 };
 
 export const remove = async (

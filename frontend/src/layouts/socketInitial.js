@@ -33,7 +33,7 @@ export default {
       })
 
       socket.on(`${usuario.tenantId}:ticketList`, async data => {
-        console.log('socket ON')
+        console.log('[SOCKET RECEBIDO]', new Date().toISOString(), 'Tipo:', data.type, 'Payload:', data.payload)
         if (data.type === 'chat:create') {
           console.log('chat:create')
           if (data.payload.ticket.userId !== userId) return
@@ -86,12 +86,17 @@ export default {
       })
 
       socket.on(`${usuario.tenantId}:whatsappSession`, data => {
+        console.log('Recebi evento de sessão', data)
+        console.log('Action:', data.action)
+        console.log('Session status:', data.session?.status)
         if (data.action === 'update') {
+          console.log('Atualizando sessão no store:', data.session)
           this.$store.commit('UPDATE_SESSION', data.session)
           this.$root.$emit('UPDATE_SESSION', data.session)
         }
 
         if (data.action === 'readySession') {
+          console.log('Sessão pronta! Mostrando notificação...')
           this.$q.notify({
             position: 'top',
             icon: 'mdi-wifi-arrow-up-down',

@@ -9,7 +9,7 @@ export default {
   key: "SendMessageWhatsappCampaign",
   options: {
     delay: 15000,
-    attempts: 10,
+    attempts: 1,
     removeOnComplete: true,
     // removeOnFail: true,
     backoff: {
@@ -51,8 +51,10 @@ export default {
 
       return message;
     } catch (error) {
-      logger.error(`Error enviar message campaign: ${error}`);
-      throw new Error(error);
+      logger.error({ message: "Error send message campaign", error });
+      // Corrigindo o tratamento de erro para evitar [object Object]
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      throw new Error(errorMessage);
     }
   }
 };

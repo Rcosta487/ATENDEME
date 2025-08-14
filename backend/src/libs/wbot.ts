@@ -63,7 +63,7 @@ const checkMessages = async (wbot: Session, tenantId: number | string) => {
     }
   } catch (error) {
     const strError = String(error);
-    // se a sessão tiver sido fechada, limpar a checagem de mensagens e bot
+    // se a sesso tiver sido fechada, limpar a checagem de mensagens e bot
     if (strError.indexOf("Session closed.") !== -1) {
       logger.error(
         `BOT Whatsapp desconectado. Tenant: ${tenantId}:: BOT ID: ${wbot.id}`
@@ -92,10 +92,19 @@ export const initWbot = async (whatsapp: Whatsapp): Promise<Session> => {
         takeoverOnConflict: true,
         puppeteer: {
           // headless: false,
-          executablePath: process.env.CHROME_BIN || undefined,
-          args
+          executablePath: process.env.CHROME_BIN || "/usr/bin/google-chrome",
+          args: [
+            ...args,
+            "--disable-dev-shm-usage",
+            "--no-sandbox",
+            "--disable-setuid-sandbox",
+            "--disable-gpu",
+            "--disable-web-security",
+            "--disable-features=VizDisplayCompositor"
+          ]
         },
-        qrMaxRetries: 5
+        qrMaxRetries: 5,
+        authTimeoutMs: 60000
       }) as Session;
 
       wbot.id = whatsapp.id;
@@ -156,6 +165,8 @@ export const initWbot = async (whatsapp: Whatsapp): Promise<Session> => {
         const version = await wbot.getWWebVersion();
         console.log(`WWeb v${version}`);
         const wbotBrowser = await wbot.pupBrowser?.version();
+        
+        console.log(`[WHATSAPP READY] Atualizando status para CONNECTED - Session: ${sessionName}`);
         await whatsapp.update({
           status: "CONNECTED",
           qrcode: "",
@@ -167,11 +178,13 @@ export const initWbot = async (whatsapp: Whatsapp): Promise<Session> => {
           }
         });
 
+        console.log(`[WHATSAPP READY] Emitindo evento update para tenant ${tenantId}`);
         io.emit(`${tenantId}:whatsappSession`, {
           action: "update",
           session: whatsapp
         });
 
+        console.log(`[WHATSAPP READY] Emitindo evento readySession para tenant ${tenantId}`);
         io.emit(`${tenantId}:whatsappSession`, {
           action: "readySession",
           session: whatsapp

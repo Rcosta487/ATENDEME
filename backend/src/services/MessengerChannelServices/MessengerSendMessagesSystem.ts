@@ -153,7 +153,6 @@ const MessengerSendMessagesSystem = async (
         }
       });
 
-      logger.info("Message Update ok");
       await SetTicketMessagesAsRead(ticket);
 
       // delay para processamento da mensagem

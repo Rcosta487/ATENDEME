@@ -5,7 +5,7 @@ import { logger } from "../utils/logger";
 export default {
   key: "VerifyTicketsChatBotInactives",
   options: {
-    // attempts: 0,
+    attempts: 1,
     removeOnComplete: false,
     removeOnFail: false,
     jobId: "VerifyTicketsChatBotInactives",
@@ -20,8 +20,10 @@ export default {
       await FindUpdateTicketsInactiveChatBot();
       logger.info("Finalized FindUpdateTicketsInactiveChatBot");
     } catch (error) {
-      logger.error({ message: "Error send messages", error });
-      throw new Error(error);
+      logger.error({ message: "Error verify tickets chatbot inactives", error });
+      // Corrigindo o tratamento de erro para evitar [object Object]
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      throw new Error(errorMessage);
     }
   }
 };

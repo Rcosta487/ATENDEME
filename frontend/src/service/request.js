@@ -8,7 +8,7 @@ import backendErrors from './erros'
 import { RefreshToken } from './login'
 
 const service = axios.create({
-  baseURL: process.env.VUE_URL_API,
+  baseURL: process.env.VUE_APP_URL_API,
   timeout: 20000
 })
 
@@ -57,11 +57,10 @@ service.interceptors.request.use(
     // url = url.replace(r, id_conta_cliente)
     // const u = new RegExp('id_unidade_negocio', 'g')
     // config.url = url.replace(u, id_unidade_negocio)
-    const tokenAuth = JSON.parse(localStorage.getItem('token'))
-    const token = 'Bearer ' + tokenAuth
-    if (token) {
-      // config.headers['Authorization'] = 'Bearer ' + token
-      config.headers.Authorization = token
+    const tokenAuth = localStorage.getItem('token')
+    if (tokenAuth) {
+      const authToken = 'Bearer ' + tokenAuth
+      config.headers.Authorization = authToken
     }
     return config
   },
@@ -89,7 +88,7 @@ service.interceptors.response.use(
       error.config._retry = true
       RefreshToken().then(res => {
         if (res.data) {
-          localStorage.setItem('token', JSON.stringify(res.data.token))
+          localStorage.setItem('token', res.data.token)
         }
       })
     }

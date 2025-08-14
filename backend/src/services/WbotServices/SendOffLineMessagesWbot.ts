@@ -36,7 +36,6 @@ const SendOffLineMessagesWbot = async (
   const io = getIO();
   await Promise.all(
     messages.map(async message => {
-      logger.info(`Send Message OffLine: ${message}`);
       try {
         if (message.mediaType !== "chat" && message.mediaName) {
           const customPath = join(__dirname, "..", "..", "..", "public");

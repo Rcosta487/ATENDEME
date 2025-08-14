@@ -35,6 +35,13 @@ export function AtualizarStatusTicket (ticketId, status, userId) {
   })
 }
 
+export function ResolverTicket (ticketId) {
+  return request({
+    url: `/tickets/${ticketId}/resolve`,
+    method: 'post'
+  })
+}
+
 export function AtualizarTicket (ticketId, data) {
   return request({
     url: `/tickets/${ticketId}`,

@@ -24,6 +24,10 @@ const emitEvent = ({ tenantId, type, payload }: ObjEvent): void => {
 
   if (type.indexOf("contact:") !== -1) {
     eventChannel = `${tenantId}:contactList`;
+  } else if (type.indexOf("notification:") !== -1) {
+    eventChannel = `${tenantId}:notificationList`;
+  } else if (type.indexOf("ticket:") !== -1) {
+    eventChannel = `${tenantId}:ticketList`;
   }
 
   io.to(tenantId.toString()).emit(eventChannel, {

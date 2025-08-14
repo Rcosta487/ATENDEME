@@ -49,12 +49,12 @@ const UpdateChatFlowService = async ({
           );
 
           delete item.data.media;
-          item.data.mediaUrl = newName;
+          item.data.mediaUrl = `https://gestao.crcrj.org.br/atendeme/api/public/${newName}`;
         }
         // ajustar para retirar a informação da URL
         if (item.type === "MediaField" && item.data.mediaUrl) {
           const urlSplit = item.data.mediaUrl.split("/");
-          item.data.mediaUrl = urlSplit[urlSplit.length - 1];
+          item.data.mediaUrl = `https://gestao.crcrj.org.br/atendeme/api/public/${urlSplit[urlSplit.length - 1]}`;
         }
       }
     }

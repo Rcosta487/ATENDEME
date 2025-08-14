@@ -5,7 +5,6 @@ import { logger } from "../../utils/logger";
 import { getWbot } from "../../libs/wbot";
 
 const SendMessage = async (message: Message): Promise<void> => {
-  logger.info(`SendMessage: ${message.id}`);
   const wbot = getWbot(message.ticket.whatsappId);
   let sendedMessage;
 
@@ -45,8 +44,6 @@ const SendMessage = async (message: Message): Promise<void> => {
   };
 
   await Message.update({ ...messageToUpdate }, { where: { id: message.id } });
-
-  logger.info("rabbit::sendedMessage", sendedMessage.id.id);
 };
 
 export default SendMessage;

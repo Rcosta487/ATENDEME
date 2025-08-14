@@ -158,7 +158,6 @@ const Waba360SendMessagesSystem = async (
       }
     });
 
-    logger.info("Message Update ok");
     await SetTicketMessagesAsRead(ticket);
   }
 };

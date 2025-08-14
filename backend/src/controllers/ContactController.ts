@@ -293,7 +293,7 @@ export const exportContacts = async (req: Request, res: Response) => {
       return res.status(500).send("Erro ao exportar contatos");
     }
     const { BACKEND_URL } = process.env;
-    const downloadLink = `${BACKEND_URL}:${process.env.PROXY_PORT}/public/downloads/${fileName}`;
+    const downloadLink = `${BACKEND_URL}/public/downloads/${fileName}`;
 
     res.send({ downloadLink });
   });

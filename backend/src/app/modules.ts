@@ -6,6 +6,7 @@ import routes from "../routes";
 import uploadConfig from "../config/upload";
 import AppError from "../errors/AppError";
 import { logger } from "../utils/logger";
+import { errorHandler } from "../middleware/errorHandler";
 
 export default async function modules(app): Promise<void> {
   const { version } = JSON.parse(readFileSync("./package.json").toString());
@@ -45,21 +46,8 @@ export default async function modules(app): Promise<void> {
   app.use(routes);
   app.use(Sentry.Handlers.errorHandler());
 
-  // error handle
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  app.use(async (err: Error, req: Request, res: Response, _: NextFunction) => {
-    if (err instanceof AppError) {
-      if (err.statusCode === 403) {
-        logger.warn(err);
-      } else {
-        logger.error(err);
-      }
-      return res.status(err.statusCode).json({ error: err.message });
-    }
-
-    logger.error(err);
-    return res.status(500).json({ error: `Internal server error: ${err}` });
-  });
+  // Usar o novo middleware de tratamento de erros
+  app.use(errorHandler);
 
   logger.info("modules routes already in server!");
 }

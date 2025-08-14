@@ -19,7 +19,7 @@ export default {
   key: "SendMessageAPI",
   options: {
     delay: 6000,
-    attempts: 50,
+    attempts: 1,
     removeOnComplete: true,
     removeOnFail: false,
     backoff: {
@@ -107,7 +107,9 @@ export default {
             payload
           });
         }
-        throw new Error(error);
+        // Corrigindo o tratamento de erro para evitar [object Object]
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        throw new Error(errorMessage);
       }
 
       // const apiMessage = await UpsertMessageAPIService({
@@ -126,7 +128,9 @@ export default {
       // });
     } catch (error) {
       logger.error({ message: "Error send message api", error });
-      throw new Error(error);
+      // Corrigindo o tratamento de erro para evitar [object Object]
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      throw new Error(errorMessage);
     }
   }
 };

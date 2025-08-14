@@ -51,7 +51,7 @@ class Campaign extends Model<Campaign> {
     const value = this.getDataValue("mediaUrl");
     if (value && value !== "null") {
       const { BACKEND_URL } = process.env;
-      return `${BACKEND_URL}:${process.env.PROXY_PORT}/public/${value}`;
+      return `${BACKEND_URL}/public/${value}`;
     }
     return null;
   }

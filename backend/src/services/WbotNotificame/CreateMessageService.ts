@@ -21,7 +21,7 @@ interface MessageData {
 const CreateMessageService = async (
   messageData: MessageData
 ): Promise<Message | undefined> => {
-  logger.info("creating message ");
+  // logger.info("creating message ");
   // logger.info("messageData " + JSON.stringify(messageData));
 
   const message = await Message.findOne({
@@ -32,7 +32,7 @@ const CreateMessageService = async (
   });
 
   if(message){
-    logger.info("creating message exists");
+    // logger.info("creating message exists");
     return
   }
 
@@ -71,7 +71,9 @@ const CreateMessageService = async (
   };
 
   if (fileName) {
-    data.mediaUrl = fileName;
+    // Forçando a URL fixa
+    const filename = encodeURIComponent(fileName);
+    data.mediaUrl = `https://gestao.crcrj.org.br/atendeme/api/public/${filename}`;
     data.mediaType = mediaType === "photo" ? "image" : mediaType;
     data.body = data.mediaUrl;
   }

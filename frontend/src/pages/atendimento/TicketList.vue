@@ -251,6 +251,15 @@ export default {
           this.consultarTickets({ pageNumber: 1 })
         })
       })
+    },
+    preencherListaAteScroll () {
+      this.$nextTick(() => {
+        const el = this.$refs.scrollAreaTickets
+        if (el && el.$el.scrollHeight <= el.$el.clientHeight && this.hasMore) {
+          this.onLoadMore()
+          setTimeout(() => this.preencherListaAteScroll(), 300)
+        }
+      })
     }
   },
   mounted () {
@@ -265,6 +274,9 @@ export default {
       'queuesIds',
       'searchParam'
     ])
+    this.$nextTick(() => {
+      this.preencherListaAteScroll()
+    })
   },
   beforeDestroy () {
     if (this.socket) {

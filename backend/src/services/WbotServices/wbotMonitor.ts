@@ -71,13 +71,32 @@ const wbotMonitor = async (
         // await apagarPastaSessao(whatsapp.id);
         setTimeout(() => StartWhatsAppSession(whatsapp), 2000);
       } catch (err) {
-        logger.error(err);
+        logger.error(`Error handling disconnection for session ${sessionName}:`, err);
       }
 
       io.emit(`${whatsapp.tenantId}:whatsappSession`, {
         action: "update",
         session: whatsapp
       });
+    });
+
+    // Adicionar listener para erros não capturados
+    wbot.on("error", async (error) => {
+      logger.error(`Session error for ${sessionName}:`, error);
+      try {
+        await whatsapp.update({
+          status: "DISCONNECTED",
+          session: "",
+          qrcode: null
+        });
+        
+        io.emit(`${whatsapp.tenantId}:whatsappSession`, {
+          action: "update",
+          session: whatsapp
+        });
+      } catch (err) {
+        logger.error(`Error handling session error for ${sessionName}:`, err);
+      }
     });
   } catch (err) {
     logger.error(err);

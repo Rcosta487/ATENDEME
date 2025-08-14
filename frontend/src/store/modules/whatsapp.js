@@ -20,15 +20,9 @@ const whatsapp = {
     UPDATE_SESSION (state, payload) {
       const whatsApp = payload
       const whatsAppIndex = state.whatsApps.findIndex(s => s.id === whatsApp.id)
-
       if (whatsAppIndex !== -1) {
-        state.whatsApps[whatsAppIndex].status = whatsApp.status
-        state.whatsApps[whatsAppIndex].updatedAt = whatsApp.updatedAt
-        state.whatsApps[whatsAppIndex].qrcode = whatsApp.qrcode
-        state.whatsApps[whatsAppIndex].retries = whatsApp.retries
-        return state.whatsApps
-      } else {
-        return state.whatsApps
+        // Atualize todos os campos relevantes, inclusive qrcode
+        state.whatsApps[whatsAppIndex] = { ...state.whatsApps[whatsAppIndex], ...whatsApp }
       }
     },
     DELETE_WHATSAPPS (state, payload) {

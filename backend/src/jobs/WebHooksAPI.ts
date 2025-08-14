@@ -16,7 +16,7 @@ export default {
   key: "WebHooksAPI",
   options: {
     delay: 6000,
-    attempts: 50,
+    attempts: 1,
     backoff: {
       type: "fixed",
       delay: 60000 * 3 // 3 min
@@ -76,11 +76,10 @@ export default {
         payload
       };
     } catch (error) {
-      logger.error(`Error send message api: ${error}`);
-      if (error?.response?.status === 404) {
-        return { message: "url configurar no webhook não existe." };
-      }
-      throw new Error(error);
+      logger.error({ message: "Error webhook api", error });
+      // Corrigindo o tratamento de erro para evitar [object Object]
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      throw new Error(errorMessage);
     }
   }
 };

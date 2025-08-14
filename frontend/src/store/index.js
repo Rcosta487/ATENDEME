@@ -1,5 +1,6 @@
 import Vue from 'vue'
 import Vuex from 'vuex'
+import socketManager from 'src/utils/socketManager'
 import user from './modules/user'
 import whatsapp from './modules/whatsapp'
 import atendimentoTicket from './modules/atendimentoTicket'
@@ -37,6 +38,9 @@ export default function (/* { ssrContext } */) {
     // for dev mode only
     strict: process.env.DEBUGGING
   })
+
+  // Adicionar referência ao socket manager no store
+  Store.$socketManager = socketManager
 
   return Store
 }

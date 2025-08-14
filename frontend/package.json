@@ -43,6 +43,7 @@
     "vuelidate": "^0.7.7",
     "vuelidate-error-extractor": "^2.4.1",
     "wavesurfer.js": "^6.6.4",
+    "whatsapp-web.js": "^1.31.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz"
   },
   "devDependencies": {

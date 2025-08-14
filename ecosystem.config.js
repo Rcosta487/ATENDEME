@@ -1,0 +1,43 @@
+module.exports = [
+  {
+    name: 'atendeme_backend',
+    script: 'npm',
+    args: 'run start',
+    cwd: '/home/atendeme/backend',
+    env: {
+      NODE_ENV: 'production',
+      BACKEND_URL: 'https://gestao.crcrj.org.br/atendeme/api',
+      FRONTEND_URL: 'https://gestao.crcrj.org.br/atendeme',
+      PORT: '3000',
+      DB_DIALECT: 'postgres',
+      DB_TIMEZONE: '-03:00',
+      DB_PORT: '5432',
+      POSTGRES_HOST: 'localhost',
+      POSTGRES_USER: 'postgres',
+      POSTGRES_PASSWORD: 'izing@2024',
+      POSTGRES_DB: 'izing20',
+      JWT_SECRET: 'DPHmNRZWZ4isLF9vXkMv1QabvpcA80Rc',
+      JWT_REFRESH_SECRET: 'EMPehEbrAdi7s8fGSeYzqGQbV5wrjH4i',
+      IO_REDIS_SERVER: 'localhost',
+      IO_REDIS_PORT: '6379',
+      IO_REDIS_DB_SESSION: '2',
+      IO_REDIS_PASSWORD: 'izing',
+      MIN_SLEEP_BUSINESS_HOURS: '10000',
+      MAX_SLEEP_BUSINESS_HOURS: '20000',
+      MIN_SLEEP_AUTO_REPLY: '4000',
+      MAX_SLEEP_AUTO_REPLY: '6000',
+      MIN_SLEEP_INTERVAL: '2000',
+      MAX_SLEEP_INTERVAL: '5000',
+      RABBITMQ_DEFAULT_USER: 'admin',
+      RABBITMQ_DEFAULT_PASS: '123456',
+      API_URL_360: 'https://waba-sandbox.360dialog.io',
+      ADMIN_DOMAIN: 'izing.io',
+      VUE_FACEBOOK_APP_ID: '3237415623048660',
+      FACEBOOK_APP_SECRET_KEY: '3266214132b8c98ac59f3e957a5efeaaa13500',
+      POSTGRES_POOL_MAX: '5',
+      POSTGRES_POOL_MIN: '0',
+      POSTGRES_POOL_ACQUIRE: '30000',
+      POSTGRES_POOL_IDLE: '100000'
+    }
+  }
+] 

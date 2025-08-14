@@ -25,8 +25,12 @@ import facebookRoutes from "./facebookRoutes";
 import hubChannelRoutes from "./hubChannelRoutes";
 import hubMessageRoutes from "./hubMessageRoutes";
 import hubWebhookRoutes from "./hubWebhookRoutes";
+import healthRoutes from "./healthRoutes";
 
 const routes = Router();
+
+// Rotas de saúde (sem autenticação)
+routes.use("/health", healthRoutes);
 
 routes.use(userRoutes);
 routes.use("/auth", authRoutes);

@@ -1,20 +1,24 @@
 import { Request, Response } from "express";
 import { Op } from "sequelize";
-// import GetWbotMessage from "../helpers/GetWbotMessage";
-import { getIO } from "../libs/socket";
+import AppError from "../errors/AppError";
 import Message from "../models/Message";
+import Ticket from "../models/Ticket";
 import CreateLogTicketService from "../services/TicketServices/CreateLogTicketService";
-
 import CreateTicketService from "../services/TicketServices/CreateTicketService";
-import DeleteTicketService from "../services/TicketServices/DeleteTicketService";
 import ListTicketsService from "../services/TicketServices/ListTicketsService";
-import ShowLogTicketService from "../services/TicketServices/ShowLogTicketService";
 import ShowTicketService from "../services/TicketServices/ShowTicketService";
 import UpdateTicketService from "../services/TicketServices/UpdateTicketService";
-import Whatsapp from "../models/Whatsapp";
-import AppError from "../errors/AppError";
+import DeleteTicketService from "../services/TicketServices/DeleteTicketService";
+import ShowLogTicketService from "../services/TicketServices/ShowLogTicketService";
 import CreateMessageSystemService from "../services/MessageServices/CreateMessageSystemService";
+import Whatsapp from "../models/Whatsapp";
+import { getIO } from "../libs/socket";
+import { logger } from "../utils/logger";
+import SetTicketMessagesAsRead from "../helpers/SetTicketMessagesAsRead";
 import { pupa } from "../utils/pupa";
+import ResolveTicketService from "../services/TicketServices/ResolveTicketService";
+import ListLogTicketService from "../services/TicketServices/ListLogTicketService";
+import CheckContactOpenTickets from "../helpers/CheckContactOpenTickets";
 
 type IndexQuery = {
   searchParam: string;
@@ -104,32 +108,29 @@ export const show = async (req: Request, res: Response): Promise<Response> => {
   const userId = req.user.id;
 
   const ticket = await ShowTicketService({ id: ticketId, tenantId });
-  // const messages = await Message.findAll({
-  //   where: {
-  //     fromMe: true,
-  //     ticketId: ticket.id,
-  //     ack: 0,
-  //     messageId: { [Op.not]: null }
-  //   },
-  //   logging: console.log
-  // });
-  // if (messages) {
-  //   await Promise.all(
-  //     messages.map(async message => {
-  //       console.info(message);
-  //       const msg = await GetWbotMessage(ticket, message.messageId);
-  //       console.log(msg);
-  //     })
-  //   );
-  // }
+  
+  // Buscar mensagens agendadas apenas para este ticket específico
   const where = {
-    contactId: ticket.contactId,
+    ticketId: parseInt(ticketId),
     scheduleDate: { [Op.not]: null },
-    status: "pending"
+    status: "pending",
+    tenantId
   };
+  
   const scheduledMessages = await Message.findAll({
-    where
-    // logging: console.log
+    where,
+    include: [
+      "contact",
+      {
+        model: Ticket,
+        where: { 
+          id: parseInt(ticketId),
+          tenantId 
+        },
+        required: true
+      }
+    ],
+    order: [["scheduleDate", "ASC"]]
   });
 
   ticket.setDataValue("scheduledMessages", scheduledMessages);
@@ -161,29 +162,8 @@ export const update = async (
     userIdRequest
   });
 
-  if (ticket.status === "closed") {
-    const whatsapp = await Whatsapp.findOne({
-      where: { id: ticket.whatsappId, tenantId }
-    });
-    if (whatsapp?.farewellMessage) {
-      const body = pupa(whatsapp.farewellMessage || "", {
-        protocol: ticket.protocol,
-        name: ticket.contact.name
-      });
-      const messageData = {
-        msg: { body, fromMe: true, read: true },
-        tenantId,
-        ticket,
-        userId: req.user.id,
-        sendType: "bot",
-        status: "pending",
-        isTransfer: false,
-        note: false
-      };
-      await CreateMessageSystemService(messageData);
-      ticket.update({ isFarewellMessage: true });
-    }
-  }
+  // A lógica de mensagem de despedida foi movida para o ResolveTicketService
+  // para evitar o problema de tickets sendo fechados antes da mensagem ser enviada
 
   return res.status(200).json(ticket);
 };
@@ -219,4 +199,58 @@ export const showLogsTicket = async (
   const logsTicket = await ShowLogTicketService({ ticketId });
 
   return res.status(200).json(logsTicket);
+};
+
+// Novo endpoint: Encerrar ticket sem despedida e marcar como lido
+export const closeWithoutFarewell = async (req, res) => {
+  const { ticketId } = req.params;
+  const { tenantId } = req.user;
+  const userIdRequest = req.user.id;
+
+  // Buscar o ticket com todos os relacionamentos necessários
+  const ticket = await ShowTicketService({ id: ticketId, tenantId });
+
+  // Marcar como lido no WhatsApp (mesmo padrão do UpdateTicketService)
+  await SetTicketMessagesAsRead(ticket);
+
+  // Atualizar status para closed, sem enviar despedida
+  await ticket.update({ status: 'closed' });
+
+  // Logar encerramento
+  await CreateLogTicketService({
+    userId: userIdRequest,
+    ticketId: ticket.id,
+    type: "closed"
+  });
+
+  return res.status(200).json(ticket);
+};
+
+// Novo endpoint: Resolver ticket (enviar despedida e depois fechar)
+export const resolveTicket = async (req: Request, res: Response): Promise<Response> => {
+  const { ticketId } = req.params;
+  const { tenantId } = req.user;
+  const userId = req.user.id;
+
+  try {
+    const result = await ResolveTicketService({
+      ticketId,
+      tenantId,
+      userId
+    });
+
+    return res.status(200).json({
+      message: "Ticket resolvido com sucesso",
+      ticket: result.ticket,
+      messageSent: result.messageSent
+    });
+
+  } catch (error) {
+    logger.error(`[RESOLVE_TICKET_CONTROLLER] Erro ao resolver ticket ${ticketId}: ${error.message}`);
+    
+    return res.status(error.statusCode || 500).json({
+      error: error.message || "Erro interno ao resolver ticket",
+      details: error.stack
+    });
+  }
 };

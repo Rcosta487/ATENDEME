@@ -4,6 +4,7 @@ import Message from "../../models/Message";
 import MessagesOffLine from "../../models/MessageOffLine";
 import Ticket from "../../models/Ticket";
 import ShowTicketService from "../TicketServices/ShowTicketService";
+import { logger } from "../../utils/logger";
 
 interface Request {
   ticketId: string;
@@ -30,12 +31,22 @@ const ListMessagesService = async ({
     throw new AppError("ERR_NO_TICKET_FOUND", 404);
   }
 
-  // await setMessagesAsRead(ticket);
+  logger.info({
+    message: "Listing messages for ticket",
+    ticketId,
+    tenantId,
+    pageNumber
+  });
+
   const limit = 30;
   const offset = limit * (+pageNumber - 1);
 
+  // Usar o filtro correto por ticketId para garantir que apenas mensagens deste ticket sejam retornadas
   const { count, rows: messages } = await Message.findAndCountAll({
-    // where: { ticketId },
+    where: { 
+      ticketId: parseInt(ticketId),
+      tenantId 
+    },
     limit,
     include: [
       "contact",
@@ -46,24 +57,24 @@ const ListMessagesService = async ({
       },
       {
         model: Ticket,
-        where: {queueId: ticket.queueId, contactId: ticket.contactId, whatsappId: ticket.whatsappId},
+        where: { 
+          id: parseInt(ticketId),
+          tenantId 
+        },
         required: true
       }
     ],
     offset,
-    // logging: console.log,
     order: [["createdAt", "DESC"]]
-    // order: [
-    //   Sequelize.literal(
-    //     'coalesce(to_timestamp("Message"."timestamp") , "Message"."createdAt") desc'
-    //   )
-    // ]
   });
 
   let messagesOffLine: MessagesOffLine[] = [];
   if (+pageNumber === 1) {
     const { rows } = await MessagesOffLine.findAndCountAll({
-      where: { ticketId },
+      where: { 
+        ticketId: parseInt(ticketId),
+        tenantId 
+      },
       include: [
         "contact",
         {
@@ -78,6 +89,15 @@ const ListMessagesService = async ({
   }
 
   const hasMore = count > offset + messages.length;
+
+  logger.info({
+    message: "Messages listed successfully",
+    ticketId,
+    messageCount: messages.length,
+    offlineMessageCount: messagesOffLine.length,
+    totalCount: count,
+    hasMore
+  });
 
   return {
     messages: messages.reverse(),

@@ -69,6 +69,7 @@ export default {
 
       socket.on('connect', () => {
         socket.on(`${usuario.tenantId}:ticketList`, async data => {
+          console.log('[SOCKET RECEBIDO]', new Date().toISOString(), 'Tipo:', data.type, 'Payload:', data.payload)
           if (data.type === 'chat:create') {
             if (
               !data.payload.read &&

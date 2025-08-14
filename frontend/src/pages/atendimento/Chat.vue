@@ -479,17 +479,81 @@ export default {
         .catch(e => {
           this.$notificarErro('Não foi possível encaminhar mensagem. Tente novamente em alguns minutos!', e)
         })
+    },
+    
+    // Métodos de Socket
+    initializeSocket() {
+      try {
+        // O socket manager já deve estar inicializado pelo boot
+        console.log('[CHAT] Socket inicializado')
+      } catch (error) {
+        console.error('[CHAT] Erro ao inicializar socket:', error)
+      }
+    },
+    
+    setupSocketListeners() {
+      // Os listeners já estão configurados no socket manager
+      console.log('[CHAT] Listeners de socket configurados')
+    },
+    
+    joinChatRoom(ticketId) {
+      try {
+        const socketManager = this.$store.$socketManager
+        if (socketManager && socketManager.joinChatRoom) {
+          socketManager.joinChatRoom(ticketId)
+        }
+      } catch (error) {
+        console.error('[CHAT] Erro ao entrar na sala de chat:', error)
+      }
+    },
+    
+    leaveChatRoom(ticketId) {
+      try {
+        const socketManager = this.$store.$socketManager
+        if (socketManager && socketManager.leaveChatRoom) {
+          socketManager.leaveChatRoom(ticketId)
+        }
+      } catch (error) {
+        console.error('[CHAT] Erro ao sair da sala de chat:', error)
+      }
+    },
+    
+    cleanupSocket() {
+      try {
+        const socketManager = this.$store.$socketManager
+        if (socketManager && socketManager.leaveChatRoom && this.ticketFocado?.id) {
+          socketManager.leaveChatRoom(this.ticketFocado.id)
+        }
+      } catch (error) {
+        console.error('[CHAT] Erro ao limpar socket:', error)
+      }
     }
   },
   created () {
     this.$root.$on('scrollToBottomMessageChat', this.scrollToBottom)
-    this.socketTicket()
+    this.initializeSocket()
   },
   mounted () {
-    this.socketMessagesList()
+    this.setupSocketListeners()
   },
   destroyed () {
     this.$root.$off('scrollToBottomMessageChat', this.scrollToBottom)
+    this.cleanupSocket()
+  },
+  watch: {
+    'ticketFocado.id': {
+      handler(newTicketId, oldTicketId) {
+        if (oldTicketId && oldTicketId !== newTicketId) {
+          // Sair da sala de chat anterior
+          this.leaveChatRoom(oldTicketId)
+        }
+        if (newTicketId) {
+          // Entrar na nova sala de chat
+          this.joinChatRoom(newTicketId)
+        }
+      },
+      immediate: true
+    }
   }
 }
 </script>

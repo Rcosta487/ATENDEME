@@ -11,8 +11,6 @@ export const send = async (req: Request, res: Response): Promise<Response> => {
   const { ticketId } = req.params;
   const medias = req.files as Express.Multer.File[];
 
-  logger.info("Sending hub message controller");
-
   const ticket = await Ticket.findByPk(ticketId, {
     include: [
       {

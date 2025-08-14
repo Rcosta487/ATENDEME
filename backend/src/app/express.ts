@@ -8,6 +8,8 @@ import { logger } from "../utils/logger";
 
 export default async function express(app: Application): Promise<void> {
   const origin = [process.env.FRONTEND_URL || "https://app.izing.io"];
+  
+  logger.info("🔧 Configurando CORS...");
   app.use(
     cors({
       origin,
@@ -16,6 +18,7 @@ export default async function express(app: Application): Promise<void> {
   );
 
   if (process.env.NODE_ENV !== "dev") {
+    logger.info("🛡️ Configurando Helmet para produção...");
     app.use(helmet());
     // Sets all of the defaults, but overrides script-src
     app.use(
@@ -53,11 +56,16 @@ export default async function express(app: Application): Promise<void> {
 
   console.info("cors domain ======>>>>", process.env.FRONTEND_URL);
 
+  logger.info("🍪 Configurando cookie-parser...");
   app.use(cookieParser());
+  
+  logger.info("📝 Configurando middleware de parsing JSON...");
   app.use(json({ limit: "50MB" }));
+  
+  logger.info("🔗 Configurando middleware de parsing URL-encoded...");
   app.use(
     urlencoded({ extended: true, limit: "50MB", parameterLimit: 200000 })
   );
 
-  logger.info("express already in server!");
+  logger.info("✅ Express configurado com sucesso!");
 }
